@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10233f">
+<title>Emmanuel's Optometry</title>
+<style>
+:root{--navy:#10233f;--blue:#2456a6;--ink:#172235;--muted:#66748a;--paper:#f4f7fb;--line:#dce4ef;--green:#167b55;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#10233f,#2456a6);color:#fff;padding:24px 18px 20px}
+.wrap{max-width:1050px;margin:auto}header h1{margin:0;font-size:clamp(25px,5vw,38px);letter-spacing:-.7px}header p{margin:5px 0 0;color:#d9e5f7}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+main{max-width:1050px;margin:16px auto;padding:0 12px 36px}
+@media(max-width:600px){
+ header{padding:20px 15px 17px} nav{padding:9px 10px;gap:6px}
+ nav button{padding:9px 11px;font-size:13px} main{margin:12px auto;padding:0 10px 28px}
+ .card{padding:13px;border-radius:12px} h2{font-size:21px}
+ .grid{grid-template-columns:1fr 1fr;gap:8px}
+ .subject b{font-size:13px;line-height:1.35}
+ input,select,textarea{font-size:16px} .note{font-size:14px}
+}
+h2{font-size:23px;margin:4px 0 12px}h3{font-size:17px;margin:0 0 8px}
+.subtle{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 3px 12px #17223508}
+.card p{margin:5px 0}.subject{cursor:pointer;transition:.15s}.subject:hover{border-color:#9bb7e5;transform:translateY(-1px)}
+.pill{display:inline-block;background:#edf3fc;color:#234c88;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}
+.progress{height:9px;background:#e6edf6;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#16835d;width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+label{display:block;font-weight:650;margin:10px 0 5px}
+.topic{padding:13px 0;border-bottom:1px solid var(--line)}.topic:last-child{border:0}
+.note{background:#f7faff;border-left:4px solid #4779c5;padding:12px 14px;border-radius:8px;margin:10px 0}
+.answer{display:none;background:#eef8f3;border:1px solid #cce8d8;padding:12px;border-radius:9px;margin-top:8px}.answer.show{display:block}
+.option{display:block;width:100%;text-align:left;margin:7px 0;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.option.selected{border-color:var(--blue);background:#eef4ff}.option.correct{border-color:#16835d;background:#eef8f3}.option.wrong{border-color:#c44747;background:#fff0f0}
+.small{font-size:13px}.hide{display:none!important}.tag{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:700px){main{padding-top:26px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Emmanuel's Optometry</h1>
+  <p>Semester 1 learning and examination companion · B.Sc. Optometry</p>
+  <p class="small">Parul University · Learn clearly. Practise honestly. Track progress.</p>
+</div></header>
+<nav id="tabs">
+  <button class="active" data-tab="home">Dashboard</button>
+  <button data-tab="study">Study notes</button>
+  <button data-tab="exam">Examination centre</button>
+  <button data-tab="progress">Progress tracker</button>
+</nav>
+<main>
+<section id="home">
+  <div class="row"><div><h2>Welcome to your study desk</h2><p class="subtle">Your nine first-semester subjects, organised around the university course content.</p></div><span class="pill">Semester 1</span></div>
+  <div class="grid" id="overview"></div>
+  <div class="card" style="margin-top:14px"><h3>Overall syllabus progress</h3><div class="progress"><span id="overallBar"></span></div><div class="row"><b id="overallText">0% completed</b><span class="tag">Saved on this browser</span></div></div>
+</section>
+<section id="study" class="hide">
+  <div class="row"><div><h2>Study notes</h2><p class="subtle">Select a subject, then open a syllabus unit.</p></div></div>
+  <label for="subjectSelect">Subject</label><select id="subjectSelect"></select>
+  <div id="subjectInfo" class="card" style="margin-top:12px"></div>
+  <div id="topics" class="card" style="margin-top:12px"></div>
+</section>
+<section id="exam" class="hide">
+  <h2>Examination centre</h2><p class="subtle">Practise the available sample MCQs and long-answer questions. New question banks can be added unit by unit.</p>
+  <div class="row"><label style="flex:1">Subject<select id="examSubject"></select></label><label style="flex:1">Question type<select id="examType"><option value="all">All types</option><option value="mcq">MCQs</option><option value="long">Long questions</option></select></label></div>
+  <div id="examArea"></div>
+</section>
+<section id="progress" class="hide">
+  <h2>Progress tracker</h2><p class="subtle">Mark a topic complete only when you can explain it without reading your notes.</p>
+  <div class="card"><div class="row"><b>Overall completion</b><b id="progressPercent">0%</b></div><div class="progress"><span id="progressBar"></span></div><div id="progressList"></div></div>
+  <button class="btn" id="resetProgress" style="margin-top:12px">Reset all progress</button>
+</section>
+</main>
+<footer>Study companion based on the Parul University B.Optom Orientation Booklet. Verify updates and lecturer-specific instructions with your university.</footer>
+<script>
+const courses = [
+{ id:"anatomy", name:"Introduction to Human Anatomy", units:[
+["Introduction to Human Anatomy",["Definition and relevance of anatomy in medicine and optometry","Planes of the body and relationships of structures","Organ systems","Skeletal system"]],
+["Tissues of the Body",["Epithelium: types and functions","Connective tissue: cells and fibres","Bone and cartilage: types and structure","Embryology and histology","Cell types, differentiation and tissue arrangement","Muscle types, functions, relationships and nerve supply"]],
+["Blood Vessels and Lymphatic System",["Arteries and veins: differences, embryology and histology","Functional and anatomical differences at different locations","Lymphatic system: embryology and functions","Relationship of lymphatic vessels with blood vessels and organs"]],
+["Skin, Appendages and Glands",["Skin embryology and regional anatomical differences","Protective functions and innervation","Relationship of skin with muscles and nerves","Glands: embryology and types","Exocrine and endocrine glands: functional differences and neural control"]],
+["Nervous System, Brain and Cranial Nerves",["Parts and cell types of the nervous system","Blood-brain barrier and reflex arc","Peripheral nerves, spinal nerves and nerve fibres","Autonomic nervous system","Major parts of brain and protective coverings","Cerebrospinal fluid, brainstem, cerebellum, diencephalon and cerebrum","Cranial nerves"]]]},
+{ id:"physiology",name:"General Physiology",units:[
+["Cell Structure and Organization",["Cell structure and tissue organization","Epithelium and connective tissue","Collagen, elastic and areolar fibres","Cartilage and bone","Contractile tissue: skeletal, cardiac, smooth and myoepithelial","General principles of cell physiology","Physiology of skeletal muscle"]],
+["Blood",["Composition and volume of blood","Plasma proteins: classification and functions","RBC development, morphology, measurements, functions and disorders","WBC development, classification, morphology, functions and disorders","Platelets: morphology, development and functions","Clotting factors, mechanism, anticoagulants and disorders","ABO and Rh blood grouping; transfusion and incompatibility","Suspension and osmotic stability","Spleen, lymphatic tissue, thymus and bone marrow","Cellular, humoral and autoimmune immunity"]],
+["Digestion and Excretion",["Digestive system: arrangement, functions and regulation","Salivary, gastric, pancreatic and intestinal digestion","Liver and bile; absorption and motility","Deglutition, vomiting and defecation","Large intestine and neurohumoral regulation","Body-fluid distribution, measurement and exchange","Nephron structure and urine formation","Urine composition, abnormal constituents, bladder and micturition"]],
+["Endocrines, Reproduction and Respiration",["Hormone mechanisms: negative feedback, tropic and permissive actions","Cellular hormone action and hypothalamic regulation","Thyroid, adrenal, parathyroid, pancreatic islets and other hormones","Common endocrine disorders","Male reproductive system and regulation","Female reproductive system, menstrual cycle, pregnancy, delivery and breast","Family planning","Mechanics of respiration and pulmonary function tests","Transport and regulation of respiratory gases","Hypoxia, cyanosis, dyspnoea and asphyxia"]],
+["Circulation and Nervous System",["Heart muscle, innervation and cardiac impulse conduction","Cardiac cycle and cardiac output","Peripheral resistance and arterial blood pressure","Blood pressure measurement, factors and regulation","Capillary and venous circulation","Coronary and cerebral circulation","Neuron, impulse conduction, synapse and receptors","Sensory pathways, perception and reflexes","Cerebral cortex, thalamus, basal ganglia, cerebellum and hypothalamus","Autonomic nervous system, movement, posture and equilibrium","Conditioned reflex, eye-hand coordination, smell, taste and hearing"]]]},
+{ id:"biochem",name:"General Biochemistry",units:[
+["Amino Acids, Proteins, Carbohydrates and Lipids",["Amino-acid classification, symbols, structures and properties","Protein primary, secondary, tertiary and quaternary structure","Examples and biological functions of proteins","Mono-, di-, oligo- and polysaccharides: classification, structure and functions","Glycoconjugates: proteoglycans, glycoproteins and glycolipids","Fatty acids, triacylglycerols, phospholipids and glycolipids"]],
+["Enzymes",["Enzyme nomenclature","Michaelis-Menten equation: derivation, significance and limitations","Lineweaver-Burk equation and plot","Factors affecting enzyme reaction rate","Covalent and allosteric regulation; cooperativity","Reversible and irreversible inhibition","Catalysis: proximity, acid-base and electrostatic mechanisms","Chymotrypsin, lysozyme, ribonuclease-A and carboxypeptidase"]],
+["Carbohydrate and Nucleic Acid Metabolism",["Glycolysis: aerobic and anaerobic","Feeder pathways, gluconeogenesis, glycogenolysis and glycogenesis","Pyruvate oxidation and TCA cycle","Glyoxylate cycle and pentose phosphate pathway","Pathways, regulation and energetics","Purine and pyrimidine synthesis, degradation and control"]],
+["Amino Acid and Lipid Metabolism",["Transamination and oxidative deamination","Urea cycle","Amino-acid breakdown to pyruvate, acetyl-CoA, alpha-ketoglutarate and succinyl-CoA","Fatty-acid, phospholipid and cholesterol synthesis and degradation","Regulation of lipid metabolism"]],
+["Energy Production",["Electron transport chain and its complexes","Oxidative phosphorylation and chemiosmotic theory","Proton motive force and ATP synthesis","Rotational catalysis","Uncouplers of oxidative phosphorylation","Control of ATP production"]]]},
+{ id:"physical",name:"Physical Optics",units:[
+["Nature of Light and Photometry",["Light as an electromagnetic oscillation; wave equation","Simple harmonic and transverse oscillations","Frequency, wavelength, amplitude and phase","Sources of light and electromagnetic spectrum","Radiometry, solid angle and radiometric units","Photopic and scotopic luminous efficiency and efficacy curves","Photometric units, inverse-square law and Lambert's law"]],
+["Interference",["Superposition principle and coherence","Coherent sources; constructive and destructive interference","Young's double-slit experiment and fringe width","Colours of thin films and Newton's rings","Wavelength determination and air wedge","Diameter of a thin wire using air wedge","Michelson interferometer and applications"]],
+["Diffraction",["Fresnel diffraction, zone plate and convex lens","Diffraction at circular aperture, opaque disc, straight edge and narrow wire","Fraunhofer diffraction at slit, circular aperture and disc","Plane transmission grating","Image resolution and Rayleigh criterion","Resolving power of telescope, microscope, prism and grating","Scattering, Rayleigh scattering and Tyndall effect"]],
+["Polarization and Optical Activity",["Double refraction and Brewster's law","Nicol prism, polarizer and analyzer","Huygens explanation of double refraction","Elliptical and circular polarization","Quarter-wave and half-wave plates; Polaroids and uses","Optical activity and Fresnel explanation","Bi-quartz polarimeter and specific rotatory power","Fluorescence and phosphorescence; applications"]],
+["Lasers",["Basic laser principle","Spontaneous and stimulated emission","Coherence and population inversion","Pumping methods and laser characteristics","He-Ne, Nd:YAG, CO2 and semiconductor lasers","3-D profiling using lasers","Medical and ophthalmic applications"]]]},
+{ id:"geometrical",name:"Mathematics and Geometrical Optics-I",units:[
+["Trigonometry and Algebra",["Complex numbers and De Moivre's theorem","Trigonometric and exponential forms of complex numbers","Expansion of sin, cos and tan in terms of angle","Combinations and binomial theorem for any index"]],
+["Vectors, Matrices and Linear Algebra",["Scalars, vectors and matrices","Addition and subtraction; vector norm and determinants","Dot and cross products; angle between vectors","Matrix multiplication and inverse","Simultaneous linear equations using matrices","Groups, rings, vector spaces, linearity and applications"]],
+["Wavefronts and Refraction Principles",["Spherical, elliptical and plane wavefronts","Curvature, vergence, rays, convergence and divergence","Vergence at a distance","Refractive index and wavelength dependence","Fermat's and Huygens' principles","Derivation of reflection and refraction laws including Snell's law"]],
+["Mirrors and Plane Refraction",["Plane mirrors and mirror height","Rotation of a plane mirror","Spherical mirror reflection and paraxial approximation","Sign convention and vergence equation","Concave and convex mirror imaging","Reflectivity and transmissivity","Snell's law, plane-surface refraction and glass slab","Lateral displacement without deviation or dispersion"]],
+["Prisms",["Thick prism, prism angle and deviation","Refractive index of prism","Angular dispersion and dispersive power","Abbe number; crown and flint glass","High refractive-index materials","Thin prism and prism dioptre","Deviation by thin prism and dependence on refractive index"]]]},
+{ id:"intro",name:"Introduction to Optometry",units:[
+["Introduction to the Profession",["Definition and introduction to optometry","Rights and responsibilities of an optometrist","Integration of basic sciences and support courses","Role of optometry in comprehensive eye care"]],
+["Primary Eye Care and Eye Conditions",["Primary eye care","Blindness and vision impairment","Refractive errors","Common ocular diseases: cataract, diabetic retinopathy and glaucoma","Optometry disciplines: binocular vision, contact lenses, low vision, occupational and sports optometry"]],
+["Professional Background",["Allied and healthcare professions and professional streams","Position of optometry within healthcare","Evolution of optometry in India and globally","Requirements and responsibilities of a healthcare professional"]]]},
+{ id:"nutrition",name:"Nutrition",units:[
+["Food, Diet and Energy",["Food groups, RDA, balanced diet and diet planning","Assessment of nutritional status","Units and measurement of energy; energy value of food","Energy expenditure and calorie requirements across ages and diseases","Satiety value, obesity and starvation","Limitations of the daily food guide","Proteins, lipids, carbohydrates, vitamins, minerals, trace elements and carotenoids in ocular health","Oxidative stress and the eye"]],
+["Nutritional Deficiency and Ocular Disease",["Vitamin A deficiency and ocular disease","Vitamin C deficiency and ocular disease","Vitamin E deficiency","Retinitis pigmentosa"]],
+["Nutrition and Ocular Senescence",["Nutrition and malnutrition in older people","Dry-eye disorders, glaucoma, cataract and age-related macular degeneration","Contraindications and adverse reactions of ocular supplements","Ocular nutritional supplements","AREDS and CAREDS research studies"]]]},
+{ id:"communication",name:"Communication",units:[
+["Language and Written Communication",["Vocabulary, synonyms, antonyms, prefixes and suffixes","Homonyms, analogies and portmanteau words","Active/passive and direct/indirect speech","Prepositions, conjunctions and euphemisms","Letters, emails, essays, articles and memos","One-word substitutes, note-making, comprehension and summaries","Creative writing and newspaper reading","Effective speaking, voice culture, speech preparation and delivery"]],
+["Communication in Healthcare",["Communication process and elements","Barriers to communication and how to overcome them","Communication with patients and their attendants in hospitals"]],
+["Listening, Reading and Non-verbal Communication",["Listening process, barriers and types","Importance of good and persuasive listening","Characteristics of a good listener","Efficient reading, reading habits, speed, concentration and comprehension","Basics of non-verbal communication","Rapport-building skills using NLP"]]]},
+{ id:"clinical",name:"Clinical Optometry I",units:[
+["Clinic Observation and Teamwork",["Observe basic optometry-clinic operations","Interact with team members involved in patient care"]],
+["Optometric Work-up Room",["Setting up an optometric work-up room"]],
+["Clinical Terminology and Equipment",["Relevant clinical terminologies, equipment and techniques used for treatment"]],
+["Hospital Departments and Records",["Tour hospital departments in a tertiary eye-care hospital","Observe and report on departments","Clinic/hospital processes and electronic medical records"]],
+["Professional Practice and Safety",["Human resources processes, student roles and responsibilities","Clinical and non-clinical processes in optometry and optical departments","Observe other available hospital services","Basic Life Support skills","Infection control, safety and quality-control systems","Basic clinical protocol for community outreach"]]]}
+];
+
+const notes = {
+ anatomy:{
+ "Introduction to Human Anatomy":"Anatomy is the study of the structure of the human body and the relationships between body parts. It is important in optometry because eye examination depends on understanding the eye, orbit, visual pathways, blood supply and nerves. Anatomical planes help describe location: sagittal divides right and left; coronal divides front and back; transverse divides upper and lower parts.",
+ "Tissues of the Body":"A tissue is a group of similar cells working together. The four basic tissue classes are epithelial (covering and lining), connective (support and binding), muscle (contraction) and nervous (communication). Bone and cartilage are specialised connective tissues. Skeletal muscle is voluntary; cardiac muscle is involuntary and found in the heart; smooth muscle is involuntary and found in hollow organs.",
+ "Blood Vessels and Lymphatic System":"Arteries carry blood away from the heart and have thicker, more elastic walls. Veins return blood to the heart, have thinner walls and often contain valves. Capillaries have very thin walls for exchange. The lymphatic system returns excess tissue fluid to blood, absorbs dietary fats in the intestine and supports immune defence.",
+ "Skin, Appendages and Glands":"Skin consists of epidermis and dermis, with the hypodermis beneath. It protects the body, reduces water loss, senses stimuli and helps regulate temperature. Appendages include hair, nails and glands. Exocrine glands release products through ducts; endocrine glands release hormones into blood.",
+ "Nervous System, Brain and Cranial Nerves":"The nervous system is divided into central (brain and spinal cord) and peripheral components. Neurons transmit information; glial cells support and protect them. The blood-brain barrier controls movement of substances from blood into brain tissue. A reflex arc follows receptor → sensory neuron → integration centre → motor neuron → effector. Cranial nerves arise from the brain/brainstem and serve sensory, motor or mixed functions."
+ },
+ physiology:{
+ "Blood":"Blood is a fluid connective tissue made of plasma and formed elements: red blood cells, white blood cells and platelets. Plasma transports nutrients, hormones, wastes and proteins. RBCs contain haemoglobin and carry oxygen. WBCs defend against infection. Platelets help haemostasis. ABO grouping depends on A and B antigens on RBCs; Rh status mainly depends on the D antigen. Correct matching reduces transfusion reactions.",
+ "Endocrines, Reproduction and Respiration":"Hormones are chemical messengers released into blood and act on target cells with suitable receptors. Negative feedback reduces a stimulus once the required level is restored. The thyroid produces T3 and T4, which influence metabolic rate; parathyroid hormone raises blood calcium. Respiration includes ventilation, gas exchange, transport of gases and regulation. Oxygen is mainly transported bound to haemoglobin."
+ },
+ biochem:{
+ "Amino Acids, Proteins, Carbohydrates and Lipids":"Amino acids are the building blocks of proteins. Protein structure is described at four levels: primary (sequence), secondary (local folding), tertiary (overall 3-D shape) and quaternary (multiple subunits). Carbohydrates provide energy and structural roles. Lipids store energy, form cell membranes and support signalling.",
+ "Enzymes":"Enzymes are biological catalysts that increase reaction rate by lowering activation energy. They are not consumed by the reaction. Activity is affected by temperature, pH, substrate concentration and inhibitors. Competitive inhibitors compete for the active site; non-competitive inhibitors reduce activity through another binding site."
+ },
+ physical:{
+ "Nature of Light and Photometry":"Light is electromagnetic radiation. Important wave properties are wavelength (λ), frequency (f), amplitude and phase; in vacuum, c = fλ. Radiometry measures optical radiation in physical units; photometry weights light according to human visual sensitivity. The inverse-square law states that illuminance from a point source decreases with the square of distance. Lambert's cosine law describes how illumination varies with angle.",
+ "Interference":"Interference occurs when coherent waves superpose. Constructive interference increases intensity; destructive interference reduces it. Young's double-slit experiment demonstrates fringe formation. Newton's rings and air wedges are applications used to study wavelength or small thicknesses.",
+ "Diffraction":"Diffraction is the spreading of waves around edges or through apertures. It limits image resolution. Rayleigh's criterion gives a practical condition for two point sources to be just resolved. This is important in optical instruments and the human visual system.",
+ "Polarization and Optical Activity":"Polarization describes the orientation of light's electric-field oscillations. A polarizer produces polarized light and an analyzer tests it. Quarter-wave and half-wave plates alter polarization state. Optical activity is rotation of the plane of polarized light by certain materials.",
+ "Lasers":"LASER means Light Amplification by Stimulated Emission of Radiation. Laser light is typically coherent, directional and narrow in wavelength. Population inversion and stimulated emission are central to operation. Ophthalmic uses include selected retinal and anterior-segment procedures; clinical use depends on the laser type and indication."
+ },
+ geometrical:{
+ "Wavefronts and Refraction Principles":"A wavefront joins points that are in the same phase. Vergence describes the convergence or divergence of light and is measured in dioptres (m⁻¹). Refractive index n = c/v. Snell's law is n₁ sin i = n₂ sin r. Light bends towards the normal when it enters a medium with higher refractive index.",
+ "Mirrors and Plane Refraction":"A plane mirror forms a virtual, upright image of equal size. A concave mirror can converge parallel rays; a convex mirror diverges them. Use the sign convention taught in your course consistently. At a plane refracting surface, Snell's law determines the direction of the refracted ray.",
+ "Prisms":"A prism deviates light towards its base. Prism power is measured in prism dioptres (Δ); 1Δ produces 1 cm displacement at 1 m. A thin prism has approximate deviation δ ≈ (n−1)A for small prism angle A in radians. Dispersion occurs because refractive index varies with wavelength."
+ },
+ intro:{
+ "Introduction to the Profession":"Optometry is a healthcare profession concerned with examination of the eyes and visual system, detection and management of vision problems, and appropriate referral. Optometrists contribute to comprehensive eye care through refraction, binocular vision assessment, contact lenses, low-vision care and ocular health screening."
+ },
+ nutrition:{
+ "Food, Diet and Energy":"Nutrition is the process by which the body obtains and uses nutrients for energy, growth, repair and regulation. A balanced diet supplies carbohydrates, proteins, fats, vitamins, minerals, fibre and water in suitable proportions. RDA is the recommended daily intake level for healthy people in a defined group. For eye health, vitamin A supports retinal function, while antioxidants and carotenoids help protect tissues from oxidative damage."
+ },
+ communication:{
+ "Communication in Healthcare":"Communication is the exchange of information, ideas and feelings. The basic process includes sender, message, channel, receiver and feedback. Barriers include language differences, noise, fear, jargon and poor listening. In healthcare, use clear language, respect privacy, check understanding and show empathy."
+ },
+ clinical:{
+ "Optometric Work-up Room":"A work-up room should be organised, clean, safe and equipped for the planned examination. Equipment must be checked, cleaned between patients and positioned for safe use. Patient identity, consent, privacy and accurate documentation are essential parts of clinical practice."
+ }
+};
+
+
+Object.assign(notes.physiology,{
+"Digestion and Excretion":"**Digestion:** Mechanical and chemical breakdown turns food into absorbable molecules. Saliva begins starch digestion; stomach acid and pepsin begin protein digestion; pancreatic enzymes digest carbohydrates, proteins and fats in the small intestine. Bile emulsifies fats but is not an enzyme. Most nutrient absorption occurs in the small intestine through villi and microvilli. The large intestine absorbs water and electrolytes and forms faeces.\n\n**Kidney:** The nephron is the functional unit. Glomerular filtration moves water and small solutes into Bowman's capsule. Tubular reabsorption returns needed substances to blood; secretion adds selected substances to tubular fluid. Urine contains water, urea, creatinine and electrolytes. Significant glucose, protein or blood in urine is abnormal and needs investigation.\n\n**Micturition:** Bladder filling activates stretch receptors; coordinated neural pathways control detrusor contraction and sphincter relaxation.",
+"Circulation and Nervous System":"**Heart:** Four chambers. The right side sends blood to lungs; the left side sends blood to the body. Valves maintain one-way flow. Conduction pathway: SA node → AV node → bundle of His → bundle branches → Purkinje fibres.\n\n**Cardiac cycle:** Diastole is relaxation and filling; systole is contraction and ejection. Cardiac output = heart rate × stroke volume. Blood pressure depends mainly on cardiac output and total peripheral resistance.\n\n**Nervous system:** An action potential is a rapid change in membrane potential involving depolarisation and repolarisation. Synapses transfer signals. The autonomic nervous system has sympathetic (fight/flight) and parasympathetic (rest/digest) divisions. Visual information travels from retina through optic nerve, chiasm and tract to visual relay areas and visual cortex."
+});
+Object.assign(notes.biochem,{
+"Carbohydrate and Nucleic Acid Metabolism":"**Glycolysis** occurs in cytosol and converts one glucose to two pyruvate, producing net 2 ATP and 2 NADH. Without sufficient oxidative metabolism, pyruvate can be converted to lactate to regenerate NAD+. With aerobic metabolism, pyruvate becomes acetyl-CoA and enters the TCA cycle.\n\n**Glycogenesis** stores glucose as glycogen; **glycogenolysis** breaks glycogen down; **gluconeogenesis** makes glucose from non-carbohydrate precursors. The pentose phosphate pathway produces NADPH and ribose-5-phosphate.\n\nPurines are adenine and guanine; pyrimidines are cytosine, thymine and uracil. Nucleotides form DNA/RNA and support energy transfer.",
+"Amino Acid and Lipid Metabolism":"**Transamination** transfers an amino group between an amino acid and a keto acid, commonly using vitamin B6-derived coenzyme. **Oxidative deamination** removes an amino group and releases ammonia, which is converted to urea in the liver.\n\nThe **urea cycle** converts toxic ammonia to urea for renal excretion. Amino-acid carbon skeletons enter energy pathways as pyruvate, acetyl-CoA or TCA-cycle intermediates.\n\n**Beta-oxidation** breaks fatty acids into acetyl-CoA units and generates reduced cofactors for ATP production. Cholesterol is a membrane component and precursor of steroid hormones, bile acids and vitamin D.",
+"Energy Production":"The electron transport chain is in the inner mitochondrial membrane. Electrons from NADH and FADH2 pass through complexes and carriers to oxygen, the final electron acceptor, forming water. Released energy pumps protons across the membrane, creating an electrochemical gradient.\n\nATP synthase allows protons to flow back and uses this energy to form ATP from ADP and phosphate. This is oxidative phosphorylation. Uncouplers dissipate the proton gradient and reduce ATP synthesis."
+});
+Object.assign(notes.physical,{
+"Diffraction":"Diffraction is spreading of waves when they pass through an aperture or around an obstacle. It is most noticeable when aperture size is comparable to wavelength. A single slit produces a broad central maximum and weaker secondary maxima. For a circular aperture an Airy pattern forms.\n\n**Rayleigh criterion:** Two point images are just resolved when the central maximum of one diffraction pattern falls at the first minimum of the other. For a circular aperture, angular resolution is approximately 1.22λ/D. Larger aperture and shorter wavelength improve resolution. This limits telescopes, microscopes and the eye.",
+"Polarization and Optical Activity":"Polarization restricts the direction of oscillation of light's electric field. A linear polarizer transmits one orientation. **Malus' law:** I = I₀ cos²θ for an ideal analyser. **Brewster's law:** tan θB = n₂/n₁. Birefringent materials have different refractive indices for different polarization directions. Quarter-wave plates can convert linear to circular/elliptical polarization; half-wave plates rotate linear polarization. Optically active substances rotate the plane of polarized light.",
+"Lasers":"LASER means Light Amplification by Stimulated Emission of Radiation. Stimulated emission produces a photon matching the stimulating photon in frequency, phase and direction. Population inversion means more particles occupy an excited laser state than a lower state; pumping supplies energy. Laser output is typically coherent, directional and narrow in wavelength. Syllabus examples include He-Ne, Nd:YAG, CO2 and semiconductor lasers. Ophthalmic uses depend on wavelength and tissue absorption."
+});
+Object.assign(notes.nutrition,{
+"Food, Diet and Energy":"A balanced diet supplies adequate energy, protein, essential fats, carbohydrates, fibre, vitamins, minerals and water. RDA is the recommended intake for a defined healthy population group; individual needs vary with age, sex, activity, pregnancy and illness. Nutritional status can be assessed through dietary history, anthropometry (height, weight, BMI), clinical signs and biochemical tests.\n\nCarbohydrates and proteins provide about 4 kcal/g; fat about 9 kcal/g. Energy needs depend on basal metabolism, physical activity, growth and illness. Sustained energy excess can cause weight gain; prolonged energy deficit can cause malnutrition.\n\n**Eye health:** Vitamin A supports visual pigment; vitamins C and E and carotenoids contribute antioxidant protection; omega-3 fatty acids are components of cell membranes.",
+"Nutritional Deficiency and Ocular Disease":"**Vitamin A deficiency** can cause night blindness, conjunctival and corneal xerosis, Bitot spots and, in severe cases, corneal ulceration/keratomalacia. Vitamin A is required to form retinal, a component of visual pigments.\n\n**Vitamin C** supports collagen synthesis and antioxidant defence; severe deficiency causes scurvy. **Vitamin E** is a lipid-soluble antioxidant; deficiency is uncommon but can cause neurological and retinal problems, especially with fat-malabsorption disorders. Retinitis pigmentosa is an inherited retinal degeneration, not simply a dietary deficiency.",
+"Nutrition and Ocular Senescence":"Ageing can affect appetite, absorption and nutritional needs. Dry eye involves tear-film instability and/or ocular-surface damage; cataract is lens opacity; glaucoma is progressive optic neuropathy; age-related macular degeneration affects the macula.\n\nAREDS/AREDS2 evaluated specific antioxidant/mineral formulations in people with certain stages of AMD. Supplements do not cure AMD and are not suitable for everyone. Contraindications, interactions and smoking status matter; do not self-prescribe high-dose supplements."
+});
+Object.assign(notes.communication,{
+"Language and Written Communication":"Effective communication uses clear, correct and audience-appropriate language. Study vocabulary, synonyms, antonyms, prefixes, suffixes, homonyms and analogies. Grammar includes parts of speech, prepositions, conjunctions, active/passive voice and direct/indirect speech.\n\nProfessional writing should be accurate, concise and organised. Letters, emails, reports, essays, memos, summaries and clinical notes have different formats. In clinical documentation, record relevant facts objectively. For presentations, organise an introduction, main body and conclusion; use readable visuals and speak at a measured pace.",
+"Listening, Reading and Non-verbal Communication":"Active listening means giving attention, not interrupting, clarifying and summarising. Barriers include distraction, assumptions, emotional reactions and preparing a reply instead of listening. Reading comprehension improves by previewing headings, identifying key ideas, asking questions, summarising and reviewing; speed should not compromise understanding.\n\nNon-verbal communication includes facial expression, eye contact, posture, gestures, personal space and tone. Interpret cues in cultural and situational context. Rapport is built through respect, empathy, consistency and clear explanations."
+});
+Object.assign(notes.clinical,{
+"Clinic Observation and Teamwork":"Observe how patients move through registration, history taking, examination, investigation, counselling and referral. Note the responsibilities of optometrists, ophthalmologists, nurses, technicians and support staff. Protect patient privacy; do not record identifiable patient information in personal notes. Teamwork requires clear handover, role awareness, accurate documentation and escalation of safety concerns.",
+"Optometric Work-up Room":"A work-up room should support a safe, logical examination flow. Equipment may include visual acuity charts, trial lens set and frame, retinoscope, ophthalmoscope, slit lamp and tonometer, depending on the clinic. Check function and cleanliness, maintain appropriate illumination and chart distance, arrange cables safely, clean surfaces between patients and follow local protocols.",
+"Clinical Terminology and Equipment":"Learn each instrument's purpose, basic principle, correct patient positioning, cleaning requirements and limitations. A visual acuity chart measures resolving ability at a specified distance; a retinoscope estimates refractive error from the retinal reflex; a slit lamp provides magnified illumination of anterior eye structures; a tonometer estimates intraocular pressure. Interpret measurements in clinical context.",
+"Hospital Departments and Records":"A tertiary eye-care hospital may include outpatient clinics, refraction, diagnostic imaging, pharmacy, laboratory, operation theatre, emergency, optical dispensing and administrative services. Observe referral pathways and interdepartmental coordination. Medical records should be legible, accurate, timely, relevant and confidential. Electronic records commonly include history, findings, assessment, plan, consent and follow-up.",
+"Professional Practice and Safety":"Students must work within their training and supervision, obtain permission before procedures, explain what they are doing and protect patient dignity. Infection prevention includes hand hygiene, appropriate PPE, cleaning/disinfection and safe handling of reusable items. Basic Life Support training covers recognising an emergency, activating help, CPR and AED use according to certified training. Follow hospital waste segregation and community outreach protocols."
+});
+
+
+const questions = [
+{subject:"physiology",type:"mcq",q:"Which formed element of blood primarily transports oxygen?",opts:["Platelets","Red blood cells","Neutrophils","Lymphocytes"],correct:1,why:"Red blood cells contain haemoglobin, which binds and transports most oxygen in blood."},
+{subject:"physiology",type:"mcq",q:"Which hormone generally raises blood calcium concentration?",opts:["Calcitonin","Insulin","Parathyroid hormone","Thyroxine"],correct:2,why:"Parathyroid hormone increases blood calcium through effects on bone, kidneys and vitamin D activation."},
+{subject:"anatomy",type:"mcq",q:"Which tissue is specialised for transmitting electrical signals?",opts:["Epithelial","Connective","Muscle","Nervous"],correct:3,why:"Nervous tissue contains neurons that receive and transmit signals."},
+{subject:"geometrical",type:"mcq",q:"The unit of vergence is:",opts:["Metre","Dioptre","Watt","Candela"],correct:1,why:"Vergence is measured in inverse metres, conventionally called dioptres."},
+{subject:"nutrition",type:"mcq",q:"Which vitamin is essential for the visual cycle and normal retinal function?",opts:["Vitamin A","Vitamin B12","Vitamin K","Vitamin D"],correct:0,why:"Vitamin A is needed to form retinal, a component of visual pigment."},
+{subject:"physical",type:"mcq",q:"Diffraction is best described as:",opts:["Absorption of light","Spreading of waves at edges or apertures","Change in frequency only","Reflection from a mirror"],correct:1,why:"Diffraction is wave spreading when light encounters an edge or aperture."},
+{subject:"biochem",type:"mcq",q:"What is the main effect of an enzyme on a reaction?",opts:["Raises activation energy","Lowers activation energy","Changes the equilibrium constant","Is permanently consumed"],correct:1,why:"Enzymes increase reaction rate by lowering activation energy and are not consumed."},
+{subject:"intro",type:"long",q:"Define optometry and explain its role in comprehensive eye care.",answer:"Define optometry as an eye and vision healthcare profession. Explain examination of the visual system, refractive care, binocular vision, contact lenses, low-vision services, ocular health screening, patient education and referral."},
+{subject:"anatomy",type:"long",q:"Describe the four basic tissues of the human body and give one function of each.",answer:"Epithelial tissue covers and lines surfaces; connective tissue supports and binds; muscle tissue contracts to produce movement; nervous tissue receives and transmits information."},
+{subject:"physiology",type:"long",q:"Describe the composition and functions of blood.",answer:"Blood consists of plasma and formed elements (RBCs, WBCs and platelets). Functions include transport of gases, nutrients, hormones and wastes; regulation of pH, temperature and fluid balance; and protection through immunity and clotting."},
+{subject:"nutrition",type:"long",q:"Explain the importance of a balanced diet and identify nutrients relevant to ocular health.",answer:"A balanced diet provides energy and nutrients for growth, repair and regulation. Discuss proteins, essential fats, carbohydrates, vitamins A/C/E, minerals, trace elements and carotenoids, linking deficiencies or oxidative stress to eye health."},
+{subject:"physical",type:"long",q:"Differentiate interference and diffraction, and state one application of each.",answer:"Interference is superposition of coherent waves producing constructive and destructive patterns. Diffraction is spreading of waves at apertures or edges. Applications include Newton's rings or Michelson interferometry for interference, and resolving-power analysis for diffraction."}
+];
+
+const key="emmanuelOptometryProgressV1";
+let state=JSON.parse(localStorage.getItem(key)||'{"done":{},"scores":[]}');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(key,JSON.stringify(state));renderProgress();renderHome()}
+function totalTopics(){return courses.reduce((n,c)=>n+c.units.reduce((m,u)=>m+u[1].length,0),0)}
+function doneCount(){return Object.values(state.done).filter(Boolean).length}
+function pct(){return Math.round(doneCount()/totalTopics()*100)}
+function renderHome(){
+ $("overview").innerHTML=courses.map(c=>{let all=c.units.reduce((n,u)=>n+u[1].length,0),done=c.units.reduce((n,u)=>n+u[1].filter(t=>state.done[c.id+"|"+t]).length,0);return `<div class="card subject" data-open="${c.id}"><div class="row"><b>${c.name}</b><span class="pill">${Math.round(done/all*100)}%</span></div><div class="progress"><span style="width:${done/all*100}%"></span></div><p class="tag">${c.units.length} syllabus units · ${done}/${all} topics completed</p></div>`}).join("");
+ $("overallBar").style.width=pct()+"%";$("overallText").textContent=pct()+"% completed";
+ document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{showTab("study");$("subjectSelect").value=el.dataset.open;renderSubject()})
+}
+function renderSelects(){
+ $("subjectSelect").innerHTML=courses.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+ $("examSubject").innerHTML='<option value="all">All subjects</option>'+courses.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+}
+function renderSubject(){
+ const c=courses.find(x=>x.id===$("subjectSelect").value);if(!c)return;
+ const count=c.units.reduce((n,u)=>n+u[1].length,0),done=c.units.reduce((n,u)=>n+u[1].filter(t=>state.done[c.id+"|"+t]).length,0);
+ $("subjectInfo").innerHTML=`<div class="row"><h3>${c.name}</h3><span class="pill">${Math.round(done/count*100)}% complete</span></div><div class="progress"><span style="width:${done/count*100}%"></span></div><p class="subtle small">Syllabus checklist with concise teaching notes and relevant clinical connections.</p>`;
+ $("topics").innerHTML=c.units.map((u,i)=>{let note=(notes[c.id]||{})[u[0]];return `<div class="topic"><h3>Unit ${i+1}: ${u[0]}</h3>${note?`<div class="note"><b>Study notes</b><div style="white-space:pre-line;margin-top:7px">${note}</div></div>`:`<div class="note"><b>Study guide</b><p>This unit's syllabus topics are listed below. Its full detailed lesson is still being developed; use your prescribed module and lecturer's notes alongside this checklist.</p></div>`}${u[1].map(t=>{let k=c.id+"|"+t,checked=!!state.done[k];return `<div class="topic"><div class="row"><label style="margin:0;font-weight:600"><input type="checkbox" data-topic="${encodeURIComponent(k)}" ${checked?"checked":""} style="width:auto;margin-right:8px">${t}</label><span class="tag">${checked?"Completed":"Not completed"}</span></div></div>`}).join("")}</div>`}).join("");
+ document.querySelectorAll("[data-topic]").forEach(el=>el.onchange=()=>{state.done[decodeURIComponent(el.dataset.topic)]=el.checked;save();renderSubject()});
+}
+function renderExam(){
+ let sid=$("examSubject").value,typ=$("examType").value;
+ let list=questions.filter(q=>(sid==="all"||q.subject===sid)&&(typ==="all"||q.type===typ));
+ $("examArea").innerHTML=list.length?list.map((q,i)=>{let c=courses.find(x=>x.id===q.subject);return `<div class="card" style="margin-top:12px"><span class="pill">${c.name} · ${q.type==="mcq"?"MCQ":"Long answer"}</span><h3 style="margin-top:10px">${i+1}. ${q.q}</h3>${q.type==="mcq"?q.opts.map((o,j)=>`<button class="option" data-q="${i}" data-opt="${j}">${"ABCD"[j]}. ${o}</button>`).join(""):`<button class="btn" data-long="${i}">Reveal answer guide</button><div class="answer" id="long${i}">${q.answer}</div>`}<div class="answer" id="why${i}"></div></div>`}).join(""):'<div class="card">No questions of this type have been added for this subject yet.</div>';
+ document.querySelectorAll("[data-q]").forEach(el=>el.onclick=()=>{let q=list[+el.dataset.q],chosen=+el.dataset.opt,box=el.parentElement;box.querySelectorAll(".option").forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add("correct");if(j===chosen&&chosen!==q.correct)b.classList.add("wrong")});$("why"+el.dataset.q).classList.add("show");$("why"+el.dataset.q).textContent=(chosen===q.correct?"Correct. ":"Incorrect. ")+q.why;state.scores.push({subject:q.subject,correct:chosen===q.correct,date:new Date().toISOString()});save()});
+ document.querySelectorAll("[data-long]").forEach(el=>el.onclick=()=>{$("long"+el.dataset.long).classList.toggle("show")});
+}
+function renderProgress(){
+ $("progressPercent").textContent=pct()+"%";$("progressBar").style.width=pct()+"%";
+ $("progressList").innerHTML=courses.map(c=>{let all=c.units.reduce((n,u)=>n+u[1].length,0),done=c.units.reduce((n,u)=>n+u[1].filter(t=>state.done[c.id+"|"+t]).length,0);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><b>${c.name}</b><span>${done}/${all}</span></div><div class="progress"><span style="width:${done/all*100}%"></span></div></div>`}).join("");
+}
+function showTab(tab){document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!==tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="progress")renderProgress()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("subjectSelect").onchange=renderSubject;$("examSubject").onchange=renderExam;$("examType").onchange=renderExam;
+$("resetProgress").onclick=()=>{if(confirm("Reset all topic progress and quiz history on this browser?")){state={done:{},scores:[]};save();renderSubject()}};
+renderSelects();renderHome();renderSubject();renderExam();renderProgress();
+</script>
+</body></html>
